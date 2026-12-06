@@ -67,7 +67,10 @@ User-available functions:
 | [`scholid_types()`](https://thomas-rauter.github.io/scholid/reference/scholid_types.md) | List supported scholarly identifier types |
 | `is_scholid(x, type)` | Test whether values conform to a given identifier type |
 | `normalize_scholid(x, type)` | Normalize identifiers to canonical form |
+| `scholid_key(x, type)` | Give keys for comparing and deduplicating identifiers |
+| `format_scholid(x, type, as)` | Write identifiers as resolver URLs, CURIEs, or arXiv DOIs |
 | `extract_scholid(text, type)` | Extract identifiers of a given type from free text |
+| `locate_scholid(text, types)` | Find identifiers of several types in free text, with their positions |
 | `classify_scholid(x)` | Guess the identifier type of each input value |
 | `detect_scholid_type(x)` | Detect identifier types from canonical or wrapped input values |
 
@@ -114,6 +117,45 @@ scholid::normalize_scholid(
 
 ``` r
 
+# give keys that match an ISBN-10 and its ISBN-13
+scholid::scholid_key(
+  x    = c("0306406152", "978-0-306-40615-7"),
+  type = "isbn"
+)
+```
+
+``` R
+## [1] "9780306406157" "9780306406157"
+```
+
+``` r
+
+# write identifiers as resolver URLs or CURIEs
+scholid::format_scholid(
+  x    = "PMID: 12345678",
+  type = "pmid"
+)
+```
+
+``` R
+## [1] "https://pubmed.ncbi.nlm.nih.gov/12345678/"
+```
+
+``` r
+
+scholid::format_scholid(
+  x    = "0000-0002-1825-0097",
+  type = "orcid",
+  as   = "curie"
+)
+```
+
+``` R
+## [1] "orcid:0000-0002-1825-0097"
+```
+
+``` r
+
 # extract identifiers of a given type from free text
 scholid::extract_scholid(
   text = "See https://doi.org/10.1000/182 for details.",
@@ -124,6 +166,20 @@ scholid::extract_scholid(
 ``` R
 ## [[1]]
 ## [1] "10.1000/182"
+```
+
+``` r
+
+# locate identifiers of all types in free text, with their positions
+scholid::locate_scholid(
+  text = "See doi:10.1000/182 and ISBN 978-0-306-40615-7."
+)
+```
+
+``` R
+##   element type                id             match start end
+## 1       1  doi       10.1000/182       10.1000/182     9  19
+## 2       1 isbn 978-0-306-40615-7 978-0-306-40615-7    30  46
 ```
 
 ``` r
